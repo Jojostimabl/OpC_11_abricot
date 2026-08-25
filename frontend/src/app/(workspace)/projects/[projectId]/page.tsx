@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ModalTrigger } from "@/components/modals/modal-trigger";
 import { ProjectTaskCard } from "@/components/tasks/project-task-card";
 import {
   ArrowLeftIcon,
@@ -60,12 +61,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <h1 className="text-2xl font-semibold tracking-tight text-ink">
                 {project.name}
               </h1>
-              <Link
-                href={`/projects/${project.id}/edit`}
-                className="rounded-sm text-sm font-medium text-brand-strong underline underline-offset-4"
-              >
-                Modifier
-              </Link>
+              <ModalTrigger
+                modal={{ kind: "project-edit", project }}
+                label="Modifier"
+                className="inline-flex min-h-7 items-center rounded-sm text-sm font-medium text-brand-strong underline underline-offset-4"
+              />
             </div>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
               {project.description}
@@ -74,12 +74,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </div>
 
         <div className="flex flex-wrap gap-2 sm:pl-14 lg:pl-0">
-          <Link
-            href={`/projects/${project.id}/tasks/new`}
+          <ModalTrigger
+            modal={{ kind: "task-create", projectId: project.id }}
+            label="Créer une tâche"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-black"
-          >
-            Créer une tâche
-          </Link>
+          />
           <Link
             href={`/projects/${project.id}/tasks/new?mode=ai`}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong"

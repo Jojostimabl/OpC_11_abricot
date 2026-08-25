@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ModalTrigger } from "@/components/modals/modal-trigger";
 import { ProjectCard } from "@/components/projects/project-card";
 import { PageHeading } from "@/components/ui/page-heading";
 import { projects } from "@/data/demo";
@@ -15,12 +15,11 @@ export default function ProjectsPage() {
         title="Mes projets"
         description="Gérez les projets auxquels vous avez accès et retrouvez leur progression."
         action={
-          <Link
-            href="/projects/new"
+          <ModalTrigger
+            modal={{ kind: "project-create" }}
+            label="+ Créer un projet"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-black"
-          >
-            + Créer un projet
-          </Link>
+          />
         }
       />
 

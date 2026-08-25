@@ -1,3 +1,6 @@
+"use client";
+
+import { useModal } from "@/components/modals/modal-provider";
 import { CalendarIcon, MoreIcon } from "@/components/ui/icons";
 import { MemberChip } from "@/components/ui/member-chip";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -8,6 +11,8 @@ type ProjectTaskCardProps = {
 };
 
 export function ProjectTaskCard({ task }: ProjectTaskCardProps) {
+  const { openModal } = useModal();
+
   return (
     <article
       id={task.id}
@@ -25,7 +30,8 @@ export function ProjectTaskCard({ task }: ProjectTaskCardProps) {
         </div>
         <button
           type="button"
-          aria-label={`Ouvrir les actions pour ${task.title}`}
+          onClick={() => openModal({ kind: "task-edit", task })}
+          aria-label={`Modifier la tâche ${task.title}`}
           className="grid size-11 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-surface-muted hover:text-ink"
         >
           <MoreIcon className="size-5" />

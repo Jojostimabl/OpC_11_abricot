@@ -22,6 +22,7 @@ export type Task = {
   projectId: string;
   projectName: string;
   dueDate: string;
+  dueDateISO: string;
   status: TaskStatus;
   assignees: Member[];
   comments: number;
@@ -104,6 +105,7 @@ export const tasks: Task[] = [
     projectId: "api-rest",
     projectName: "API REST sécurisée",
     dueDate: "9 mars",
+    dueDateISO: "2026-03-09",
     status: "À faire",
     assignees: members.slice(0, 2),
     comments: 2,
@@ -115,6 +117,7 @@ export const tasks: Task[] = [
     projectId: "api-rest",
     projectName: "API REST sécurisée",
     dueDate: "12 mars",
+    dueDateISO: "2026-03-12",
     status: "En cours",
     assignees: members.slice(1),
     comments: 4,
@@ -126,6 +129,7 @@ export const tasks: Task[] = [
     projectId: "api-rest",
     projectName: "API REST sécurisée",
     dueDate: "16 mars",
+    dueDateISO: "2026-03-16",
     status: "Terminée",
     assignees: [members[2]],
     comments: 1,
@@ -138,6 +142,7 @@ export const tasks: Task[] = [
     projectId: "espace-client",
     projectName: "Espace client",
     dueDate: "18 mars",
+    dueDateISO: "2026-03-18",
     status: "À faire",
     assignees: [members[0], members[2]],
     comments: 3,
@@ -150,6 +155,7 @@ export const tasks: Task[] = [
     projectId: "design-system",
     projectName: "Design system",
     dueDate: "21 mars",
+    dueDateISO: "2026-03-21",
     status: "En cours",
     assignees: [members[0]],
     comments: 2,
@@ -161,6 +167,7 @@ export const tasks: Task[] = [
     projectId: "documentation",
     projectName: "Documentation produit",
     dueDate: "25 mars",
+    dueDateISO: "2026-03-25",
     status: "À faire",
     assignees: members.slice(1),
     comments: 1,

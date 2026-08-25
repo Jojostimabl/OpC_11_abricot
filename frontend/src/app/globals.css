@@ -84,6 +84,37 @@ textarea {
   outline-offset: 3px;
 }
 
+.modal-dialog[open] {
+  animation: modal-fade-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-dialog[open]::backdrop {
+  animation: modal-backdrop-in 180ms ease-out;
+}
+
+.modal-panel {
+  animation: modal-panel-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    background: transparent;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -97,3 +97,19 @@ export function MoreIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function CloseIcon(props: IconProps) {
+  return (
+    <svg {...iconProps} {...props}>
+      <path d="m6 6 12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg {...iconProps} {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ModalTrigger } from "@/components/modals/modal-trigger";
 import { CalendarIcon, ListIcon } from "@/components/ui/icons";
 import { PageHeading } from "@/components/ui/page-heading";
 import { SearchField } from "@/components/ui/search-field";
@@ -29,12 +30,11 @@ export default async function DashboardPage({
         title="Tableau de bord"
         description="Bonjour Alice Dupont, voici un aperçu de vos projets et tâches."
         action={
-          <Link
-            href="/projects/new"
+          <ModalTrigger
+            modal={{ kind: "project-create" }}
+            label="+ Créer un projet"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-black"
-          >
-            + Créer un projet
-          </Link>
+          />
         }
       />
 

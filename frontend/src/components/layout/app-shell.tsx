@@ -32,11 +32,19 @@ export function AppShell({ children }: AppShellProps) {
           </Suspense>
 
           <Link
-            href="/profile"
-            aria-label="Ouvrir le profil d’Alice Dupont"
-            className="grid size-11 place-items-center justify-self-end rounded-full bg-brand-soft text-xs font-semibold text-ink transition-colors hover:bg-line"
+            href="/account"
+            aria-label="Ouvrir le compte d’Alice Dupont"
+            className="flex min-h-11 items-center gap-3 justify-self-end rounded-full p-1 transition-colors hover:bg-surface-muted xl:pl-3"
           >
-            AD
+            <span className="hidden text-right xl:block">
+              <span className="block text-sm font-semibold text-ink">
+                Alice Dupont
+              </span>
+              <span className="block text-xs text-muted">Mon compte</span>
+            </span>
+            <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-ink">
+              AD
+            </span>
           </Link>
         </div>
       </header>
