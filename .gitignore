@@ -29,3 +29,6 @@ dev.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Local project context used by coding assistants
+PROJECT_CONTEXT.local.md
