@@ -31,7 +31,10 @@ export function PrimaryNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Navigation principale" className="flex items-center gap-2">
+    <nav
+      aria-label="Navigation principale"
+      className="flex items-center gap-2 lg:gap-4"
+    >
       {navItems.map((item) => {
         const active = item.isActive(pathname);
         const Icon = item.icon;
@@ -42,13 +45,13 @@ export function PrimaryNavigation() {
             href={item.href}
             aria-label={item.label}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors sm:min-w-40 sm:px-5 ${
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-3 text-sm font-normal transition-colors sm:min-w-40 sm:px-5 lg:min-h-[78px] lg:w-[248px] lg:gap-4 lg:text-base ${
               active
-                ? "bg-ink text-white"
-                : "text-brand-strong hover:bg-brand-soft"
+                ? "bg-[#0f0f0f] text-white"
+                : "bg-white text-brand-strong hover:bg-brand-soft"
             }`}
           >
-            <Icon className="size-5 shrink-0" />
+            <Icon className="size-5 shrink-0 lg:size-6" />
             <span className="hidden sm:inline">{item.label}</span>
           </Link>
         );

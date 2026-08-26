@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 const inputClassName =
-  "mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted hover:border-line-strong";
+  "mt-[7px] h-[53px] w-full rounded-[4px] border border-line bg-surface px-[17px] text-xs text-muted placeholder:text-muted hover:border-line-strong";
 
 export function AccountForm() {
   const [saved, setSaved] = useState(false);
@@ -14,13 +14,10 @@ export function AccountForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-7">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="mt-10">
+      <div className="grid gap-6">
         <div>
-          <label
-            htmlFor="account-last-name"
-            className="text-sm font-semibold text-ink"
-          >
+          <label htmlFor="account-last-name" className="text-sm text-black">
             Nom
           </label>
           <input
@@ -34,10 +31,7 @@ export function AccountForm() {
           />
         </div>
         <div>
-          <label
-            htmlFor="account-first-name"
-            className="text-sm font-semibold text-ink"
-          >
+          <label htmlFor="account-first-name" className="text-sm text-black">
             Prénom
           </label>
           <input
@@ -50,54 +44,46 @@ export function AccountForm() {
             className={inputClassName}
           />
         </div>
+        <div>
+          <label htmlFor="account-email" className="text-sm text-black">
+            Email
+          </label>
+          <input
+            id="account-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            defaultValue="alice.dupont@exemple.fr"
+            required
+            onChange={() => setSaved(false)}
+            className={inputClassName}
+          />
+        </div>
+        <div>
+          <label htmlFor="account-password" className="text-sm text-black">
+            Mot de passe
+          </label>
+          <input
+            id="account-password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            defaultValue="motdepasse"
+            onChange={() => setSaved(false)}
+            className={inputClassName}
+          />
+        </div>
       </div>
 
-      <div className="mt-5">
-        <label
-          htmlFor="account-email"
-          className="text-sm font-semibold text-ink"
-        >
-          Email
-        </label>
-        <input
-          id="account-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          defaultValue="alice.dupont@exemple.fr"
-          required
-          onChange={() => setSaved(false)}
-          className={inputClassName}
-        />
-      </div>
-
-      <div className="mt-5">
-        <label
-          htmlFor="account-password"
-          className="text-sm font-semibold text-ink"
-        >
-          Mot de passe
-        </label>
-        <input
-          id="account-password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          placeholder="Laisser vide pour conserver le mot de passe actuel"
-          onChange={() => setSaved(false)}
-          className={inputClassName}
-        />
-      </div>
-
-      <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-line pt-5">
+      <div className="mt-10 flex flex-wrap items-center gap-4">
         <button
           type="submit"
-          className="min-h-11 rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-black"
+          className="h-[50px] min-w-[242px] rounded-[10px] bg-ink px-6 text-base text-white transition-colors hover:bg-black"
         >
           Modifier les informations
         </button>
         {saved ? (
-          <p role="status" className="text-sm font-medium text-success">
+          <p role="status" className="text-sm text-success">
             Informations enregistrées.
           </p>
         ) : null}

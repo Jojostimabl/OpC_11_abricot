@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MemberChip } from "@/components/ui/member-chip";
 import { UsersIcon } from "@/components/ui/icons";
 import type { Project } from "@/data/demo";
 
@@ -11,11 +10,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const progress = Math.round(
     (project.completedTasks / project.totalTasks) * 100,
   );
+  const [owner, ...contributors] = project.members;
 
   return (
-    <article className="relative flex min-h-72 flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong">
-      <div className="flex-1">
-        <h2 className="text-base font-semibold text-ink">
+    <article className="relative flex min-h-[351px] flex-col rounded-[10px] border border-line bg-surface px-[34px] py-[30px] transition-colors hover:border-line-strong">
+      <div>
+        <h2 className="font-heading text-lg font-semibold text-ink">
           <Link
             href={`/projects/${project.id}`}
             className="rounded-sm after:absolute after:inset-0"
@@ -23,15 +23,15 @@ export function ProjectCard({ project }: ProjectCardProps) {
             {project.name}
           </Link>
         </h2>
-        <p className="mt-2 line-clamp-3 text-sm leading-5 text-muted">
+        <p className="mt-2 line-clamp-3 text-sm leading-[1.15] text-muted">
           {project.description}
         </p>
       </div>
 
-      <div className="mt-7">
+      <div className="mt-14">
         <div className="flex items-center justify-between text-xs text-muted">
           <span>Progression</span>
-          <span className="font-medium text-ink">{progress} %</span>
+          <span className="text-ink">{progress}%</span>
         </div>
         <div
           role="progressbar"
@@ -39,7 +39,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"
+          className="mt-4 h-[7px] overflow-hidden rounded-full bg-line"
         >
           <div
             aria-hidden="true"
@@ -47,22 +47,35 @@ export function ProjectCard({ project }: ProjectCardProps) {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <p className="mt-2 text-xs text-muted">
+        <p className="mt-2 text-[10px] text-muted">
           {project.completedTasks}/{project.totalTasks} tâches terminées
         </p>
       </div>
 
-      <div className="mt-6 border-t border-line pt-4">
-        <div className="flex items-center gap-1.5 text-xs text-muted">
-          <UsersIcon className="size-4" />
+      <div className="mt-auto pt-8">
+        <div className="flex items-center gap-2 text-[10px] text-muted">
+          <UsersIcon className="size-3" />
           Équipe ({project.members.length})
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {project.members.map((member) => (
-            <MemberChip key={member.initials} member={member} />
-          ))}
-          <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-strong">
+        <div className="mt-4 flex items-center gap-1">
+          {owner ? (
+            <span className="grid size-[27px] place-items-center rounded-full bg-brand-soft text-[10px] text-[#0f0f0f]">
+              {owner.initials}
+            </span>
+          ) : null}
+          <span className="rounded-full bg-brand-soft px-4 py-1 text-sm text-brand-strong">
             {project.role}
+          </span>
+          <span className="ml-1 flex -space-x-2">
+            {contributors.map((member) => (
+              <span
+                key={member.initials}
+                title={member.name}
+                className="grid size-[27px] place-items-center rounded-full border border-white bg-line text-[10px] text-[#0f0f0f]"
+              >
+                {member.initials}
+              </span>
+            ))}
           </span>
         </div>
       </div>

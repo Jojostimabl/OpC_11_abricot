@@ -35,13 +35,13 @@ export function MultiSelectField({
 
   return (
     <div>
-      <span id={`${id}-label`} className="text-sm font-semibold text-ink">
+      <span id={`${id}-label`} className="text-sm font-normal text-black">
         {label}
       </span>
-      <details className="group mt-2">
+      <details className="group mt-[7px]">
         <summary
           aria-labelledby={`${id}-label`}
-          className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 text-sm text-muted hover:border-line-strong [&::-webkit-details-marker]:hidden"
+          className="flex h-[53px] cursor-pointer list-none items-center justify-between gap-3 rounded-[4px] border border-line bg-surface px-[17px] text-xs text-muted hover:border-line-strong [&::-webkit-details-marker]:hidden"
         >
           <span>{selectionLabel}</span>
           <ChevronDownIcon className="size-4 shrink-0 transition-transform group-open:rotate-180" />

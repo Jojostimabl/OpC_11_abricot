@@ -13,7 +13,7 @@ const statusStyles: Record<TaskStatus, string> = {
 export function StatusBadge({ status }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-xs font-semibold ${statusStyles[status]}`}
+      className={`inline-flex h-[25px] items-center rounded-full px-4 text-sm font-normal ${statusStyles[status]}`}
     >
       {status}
     </span>

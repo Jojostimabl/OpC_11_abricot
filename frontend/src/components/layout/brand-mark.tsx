@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 type BrandMarkProps = {
@@ -9,15 +10,16 @@ export function BrandMark({ compact = false }: BrandMarkProps) {
     <Link
       href="/dashboard"
       aria-label="Abricot — tableau de bord"
-      className="inline-flex min-h-11 items-center gap-2 font-black tracking-[0.08em] text-brand uppercase"
+      className="inline-flex min-h-11 items-center"
     >
-      <span
-        aria-hidden="true"
-        className="grid size-6 place-items-center bg-brand text-sm leading-none text-white"
-      >
-        A
-      </span>
-      <span className={compact ? "text-xs" : "text-base"}>Abricot</span>
+      <Image
+        src={compact ? "/brand/abricot-black.svg" : "/brand/abricot-orange.svg"}
+        alt="Abricot"
+        width={compact ? 101 : 147}
+        height={compact ? 13 : 19}
+        className={compact ? "h-[13px] w-[101px]" : "h-[19px] w-[147px]"}
+        priority={!compact}
+      />
     </Link>
   );
 }

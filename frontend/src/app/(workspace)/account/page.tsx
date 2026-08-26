@@ -9,12 +9,15 @@ export default function AccountPage() {
   return (
     <section
       aria-labelledby="account-title"
-      className="rounded-xl border border-line bg-surface p-5 sm:p-7 lg:p-9"
+      className="rounded-[10px] border border-line bg-surface px-5 py-8 sm:px-10 lg:px-[59px] lg:py-10"
     >
-      <h1 id="account-title" className="text-xl font-semibold text-ink">
+      <h1
+        id="account-title"
+        className="font-heading text-lg font-semibold text-ink"
+      >
         Mon compte
       </h1>
-      <p className="mt-2 text-sm text-muted">Alice Dupont</p>
+      <p className="mt-2 text-base text-muted">Alice Dupont</p>
       <AccountForm />
     </section>
   );

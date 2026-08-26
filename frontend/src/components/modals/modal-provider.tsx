@@ -111,14 +111,18 @@ export function ModalProvider({ children }: ModalProviderProps) {
         }}
         onClose={closeModal}
         onClick={handleBackdropClick}
-        className="modal-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl border-0 bg-transparent p-0 text-ink backdrop:bg-ink/55 sm:w-full"
+        className="modal-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[598px] overflow-y-auto rounded-[10px] border-0 bg-transparent p-0 text-ink backdrop:bg-ink/55 sm:w-full"
       >
         {modal ? (
-          <section className="modal-panel rounded-xl bg-surface px-5 py-6 sm:px-10 sm:py-9">
+          <section
+            className={`modal-panel relative rounded-[10px] bg-surface px-6 py-16 sm:px-[73px] sm:py-[79px] ${
+              modal.kind.startsWith("task") ? "min-h-[799px]" : "min-h-[616px]"
+            }`}
+          >
             <div className="flex items-start justify-between gap-6">
               <h2
                 id="workspace-modal-title"
-                className="text-xl font-semibold tracking-tight text-ink"
+                className="font-heading text-2xl font-semibold text-ink"
               >
                 {getModalTitle(modal)}
               </h2>
@@ -126,13 +130,13 @@ export function ModalProvider({ children }: ModalProviderProps) {
                 type="button"
                 onClick={closeModal}
                 aria-label="Fermer la fenêtre"
-                className="grid size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                className="absolute top-6 right-6 grid size-10 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-ink sm:top-[23px] sm:right-[24px]"
               >
                 <CloseIcon className="size-5" />
               </button>
             </div>
 
-            <div className="mt-7" key={getModalKey(modal)}>
+            <div className="mt-10" key={getModalKey(modal)}>
               {modal.kind === "project-create" ? (
                 <ProjectModalForm onComplete={closeModal} />
               ) : null}

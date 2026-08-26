@@ -10,7 +10,7 @@ type ProjectModalFormProps = {
 };
 
 const inputClassName =
-  "mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted hover:border-line-strong";
+  "mt-[7px] h-[53px] w-full rounded-[4px] border border-line bg-surface px-[17px] text-xs text-ink placeholder:text-muted hover:border-line-strong";
 
 export function ProjectModalForm({
   project,
@@ -37,7 +37,7 @@ export function ProjectModalForm({
       <div>
         <label
           htmlFor="modal-project-name"
-          className="text-sm font-semibold text-ink"
+          className="text-sm font-normal text-black"
         >
           Titre<span aria-hidden="true">*</span>
         </label>
@@ -52,10 +52,10 @@ export function ProjectModalForm({
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <label
           htmlFor="modal-project-description"
-          className="text-sm font-semibold text-ink"
+          className="text-sm font-normal text-black"
         >
           Description<span aria-hidden="true">*</span>
         </label>
@@ -63,14 +63,14 @@ export function ProjectModalForm({
           id="modal-project-description"
           name="description"
           required
-          rows={3}
+          rows={1}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           className={inputClassName}
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <MultiSelectField
           id="project-contributors"
           label="Contributeurs"
@@ -84,7 +84,7 @@ export function ProjectModalForm({
       <button
         type="submit"
         disabled={!canSubmit}
-        className="mt-8 min-h-11 min-w-36 rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+        className="mt-14 h-[50px] min-w-[181px] rounded-[10px] bg-ink px-6 text-base font-normal text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-line disabled:text-line-strong"
       >
         {isEditing ? "Enregistrer" : "Ajouter un projet"}
       </button>

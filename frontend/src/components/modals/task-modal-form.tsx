@@ -18,7 +18,7 @@ const statusStyles: Record<TaskStatus, string> = {
 };
 
 const inputClassName =
-  "mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted hover:border-line-strong";
+  "mt-[7px] h-[53px] w-full rounded-[4px] border border-line bg-surface px-[17px] text-xs text-ink placeholder:text-muted hover:border-line-strong";
 
 export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
   const [title, setTitle] = useState(task?.title ?? "");
@@ -47,7 +47,7 @@ export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
       <div>
         <label
           htmlFor="modal-task-title"
-          className="text-sm font-semibold text-ink"
+          className="text-sm font-normal text-black"
         >
           Titre<span aria-hidden="true">*</span>
         </label>
@@ -62,10 +62,10 @@ export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <label
           htmlFor="modal-task-description"
-          className="text-sm font-semibold text-ink"
+          className="text-sm font-normal text-black"
         >
           Description<span aria-hidden="true">*</span>
         </label>
@@ -73,17 +73,17 @@ export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
           id="modal-task-description"
           name="description"
           required
-          rows={3}
+          rows={1}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           className={inputClassName}
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <label
           htmlFor="modal-task-due-date"
-          className="text-sm font-semibold text-ink"
+          className="text-sm font-normal text-black"
         >
           Échéance<span aria-hidden="true">*</span>
         </label>
@@ -98,7 +98,7 @@ export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <MultiSelectField
           id="task-assignees"
           label="Assignée à"
@@ -109,9 +109,9 @@ export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
         />
       </div>
 
-      <fieldset className="mt-5">
-        <legend className="text-sm font-semibold text-ink">Statut</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
+      <fieldset className="mt-6">
+        <legend className="text-sm font-normal text-black">Statut :</legend>
+        <div className="mt-4 flex flex-wrap gap-2">
           {statuses.map((option) => (
             <label key={option} className="cursor-pointer rounded-full">
               <input
@@ -123,7 +123,7 @@ export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
                 className="peer sr-only"
               />
               <span
-                className={`inline-flex min-h-7 items-center rounded-full px-3 text-xs font-semibold ring-offset-2 peer-focus-visible:ring-3 peer-focus-visible:ring-focus peer-checked:ring-1 peer-checked:ring-current ${statusStyles[option]}`}
+                className={`inline-flex h-[25px] items-center rounded-full px-4 text-sm font-normal ring-offset-2 peer-focus-visible:ring-3 peer-focus-visible:ring-focus peer-checked:ring-1 peer-checked:ring-current ${statusStyles[option]}`}
               >
                 {option}
               </span>
@@ -135,7 +135,7 @@ export function TaskModalForm({ task, onComplete }: TaskModalFormProps) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="mt-8 min-h-11 min-w-36 rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+        className="mt-14 h-[50px] min-w-[181px] rounded-[10px] bg-ink px-6 text-base font-normal text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-line disabled:text-line-strong"
       >
         {isEditing ? "Enregistrer" : "+ Ajouter une tâche"}
       </button>

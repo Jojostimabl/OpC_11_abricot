@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: oklch(0.977 0.004 255);
-  --surface: oklch(1 0 0);
-  --surface-muted: oklch(0.958 0.006 255);
-  --ink: oklch(0.22 0.012 255);
-  --muted: oklch(0.48 0.018 255);
-  --line: oklch(0.89 0.008 255);
-  --line-strong: oklch(0.82 0.012 255);
-  --brand: oklch(0.61 0.19 45);
-  --brand-strong: oklch(0.52 0.18 42);
-  --brand-soft: oklch(0.95 0.055 55);
-  --danger: oklch(0.58 0.19 25);
-  --danger-soft: oklch(0.95 0.045 25);
-  --warning: oklch(0.55 0.145 74);
-  --warning-soft: oklch(0.95 0.065 78);
-  --success: oklch(0.48 0.135 155);
-  --success-soft: oklch(0.95 0.045 155);
-  --focus: oklch(0.64 0.17 245);
+  --canvas: #f9fafb;
+  --surface: #ffffff;
+  --surface-muted: #f3f4f6;
+  --ink: #1f1f1f;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --line-strong: #9ca3af;
+  --brand: #ff8b42;
+  --brand-strong: #d3590b;
+  --brand-soft: #ffe8d9;
+  --danger: #ef4444;
+  --danger-soft: #ffe0e0;
+  --warning: #e08d00;
+  --warning-soft: #fff0d7;
+  --success: #27ae60;
+  --success-soft: #f1fff7;
+  --focus: #d3590b;
 }
 
 @theme inline {
@@ -40,7 +40,8 @@
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-focus: var(--focus);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
+  --font-heading: var(--font-manrope), Arial, Helvetica, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
@@ -56,8 +57,17 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
 }
 
 button,
