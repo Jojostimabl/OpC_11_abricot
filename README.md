@@ -1,7 +1,7 @@
 # OpenClassrooms - Abricot
 
-Ce projet comprend l'API Express/Prisma existante et un client Next.js dans
-`frontend/`.
+Ce projet comprend une API Express/Prisma dans `backend/` et un client Next.js
+dans `frontend/`.
 
 ## Frontend Next.js
 
@@ -25,6 +25,10 @@ npm run format:check
 
 ## Backend Express/Prisma
 
+Tous les fichiers du backend (sources, Prisma, scripts et configuration) sont
+regroupés dans `backend/`. Les commandes suivantes doivent être lancées depuis
+ce dossier.
+
 Cette base de code est l'API REST complète pour l'authentification et la gestion de projets avec système de rôles et de permissions pour le projet Abricot.
 
 ## Installation et Démarrage
@@ -33,19 +37,22 @@ Cette base de code est l'API REST complète pour l'authentification et la gestio
 2. Installer les dépendances :
 
 ```bash
+cd backend
 npm install
 ```
 
 3. Configurer la base de données :
 
 ```bash
-npx prisma generate
-npx prisma migrate deploy
+cd backend
+npm run db:generate
+npm run db:migrate
 ```
 
 4. Démarrer le serveur :
 
 ```bash
+cd backend
 npm run dev
 ```
 
@@ -56,7 +63,8 @@ Le serveur démarre sur `http://localhost:8000`
 Vous pouvez visualiser votre base de données avec prisma studio. Pour cela, il vous suffit d'exécuter :
 
 ```bash
-npx prisma studio
+cd backend
+npm run db:studio
 ```
 
 ## Documentation
@@ -85,6 +93,7 @@ Il existe un script pour peupler la base de données avec des données de test r
 ### Exécuter le script de seeding
 
 ```bash
+cd backend
 npm run seed
 ```
 
