@@ -17,7 +17,7 @@ export function TaskSummaryCard({ task }: TaskSummaryCardProps) {
         <p className="mt-[7px] text-sm leading-none text-muted">
           {task.description}
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
           <span className="inline-flex items-center gap-2">
             <FolderIcon className="size-4" />
             {task.projectName}

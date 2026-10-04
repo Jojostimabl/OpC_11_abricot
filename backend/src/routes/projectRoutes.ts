@@ -49,7 +49,7 @@ router.put("/:id", authenticateToken, updateProject);
 /**
  * @route   DELETE /projects/:id
  * @desc    Supprimer un projet
- * @access  Private (nécessite un token JWT valide et être propriétaire)
+ * @access  Private (nécessite un token JWT valide et des droits d'admin)
  * @header  Authorization: Bearer <token>
  */
 router.delete("/:id", authenticateToken, deleteProject);
@@ -72,7 +72,7 @@ router.post("/:id/contributors", authenticateToken, addContributor);
 router.delete(
   "/:id/contributors/:userId",
   authenticateToken,
-  removeContributor
+  removeContributor,
 );
 
 // Routes pour les tâches
@@ -83,9 +83,13 @@ import {
   updateTask,
   deleteTask,
 } from "../controllers/taskController";
+import { generateTaskDrafts } from "../controllers/aiTaskController";
+import { aiGenerationLimiter } from "../middleware/aiRateLimiter";
+import { confirmGeneratedTasks } from  "../controllers/confirmGeneratedTasksController";
 
 router.post("/:id/tasks", authenticateToken, createTask);
-
+router.post("/:id/tasks/generate", authenticateToken, aiGenerationLimiter, generateTaskDrafts);
+router.post("/:id/tasks/confirm-generated", authenticateToken, confirmGeneratedTasks);
 /**
  * @route   GET /projects/:id/tasks
  * @desc    Récupérer toutes les tâches d'un projet
@@ -111,17 +115,17 @@ router.get("/:id/tasks/:taskId/comments", authenticateToken, getComments);
 router.get(
   "/:id/tasks/:taskId/comments/:commentId",
   authenticateToken,
-  getComment
+  getComment,
 );
 router.put(
   "/:id/tasks/:taskId/comments/:commentId",
   authenticateToken,
-  updateComment
+  updateComment,
 );
 router.delete(
   "/:id/tasks/:taskId/comments/:commentId",
   authenticateToken,
-  deleteComment
+  deleteComment,
 );
 
 export default router;

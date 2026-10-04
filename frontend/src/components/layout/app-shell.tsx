@@ -2,16 +2,31 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { PrimaryNavigation } from "@/components/layout/primary-navigation";
+import type { CurrentUser } from "@/lib/auth/session";
 
 type AppShellProps = {
   children: ReactNode;
+  user: CurrentUser;
 };
 
 function NavigationFallback() {
   return <div aria-hidden="true" className="h-[78px] w-30 sm:w-[512px]" />;
 }
 
-export function AppShell({ children }: AppShellProps) {
+function getInitials(user: CurrentUser): string {
+  const source = user.name?.trim() || user.email.split("@")[0];
+  const words = source.split(/[\s._-]+/).filter(Boolean);
+
+  return words
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
+
+export function AppShell({ children, user }: AppShellProps) {
+  const displayName = user.name?.trim() || user.email;
+
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <a
@@ -24,7 +39,7 @@ export function AppShell({ children }: AppShellProps) {
       <header className="sticky top-0 z-40 bg-surface shadow-[0_4px_12px_1px_rgba(0,0,0,0.02)]">
         <div className="mx-auto grid min-h-[94px] w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8 lg:px-[100px]">
           <div className="justify-self-start">
-            <BrandMark />
+            <BrandMark linked={false} />
           </div>
 
           <Suspense fallback={<NavigationFallback />}>
@@ -33,10 +48,10 @@ export function AppShell({ children }: AppShellProps) {
 
           <Link
             href="/account"
-            aria-label="Ouvrir le compte d’Alice Dupont"
-            className="grid size-[65px] place-items-center justify-self-end rounded-full bg-brand-soft text-sm tracking-[0.02em] text-[#0f0f0f] transition-colors hover:bg-brand focus:bg-brand-strong focus:text-white"
+            aria-label={`Ouvrir le compte de ${displayName}`}
+            className="grid size-[65px] place-items-center justify-self-end rounded-full bg-brand-soft text-sm tracking-[0.02em] text-[#0f0f0f] transition-colors hover:bg-brand focus-visible:bg-brand-strong focus-visible:text-white"
           >
-            AD
+            {getInitials(user)}
           </Link>
         </div>
       </header>
@@ -50,7 +65,7 @@ export function AppShell({ children }: AppShellProps) {
 
       <footer className="bg-surface">
         <div className="mx-auto flex min-h-[68px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-[30px]">
-          <BrandMark compact />
+          <BrandMark compact linked={false} decorative />
           <p className="text-base text-black">Abricot 2025</p>
         </div>
       </footer>

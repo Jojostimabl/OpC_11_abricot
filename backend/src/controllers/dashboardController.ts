@@ -3,6 +3,10 @@ import prisma from "../lib/prisma";
 import { AuthRequest } from "../types";
 import { sendSuccess, sendError, sendServerError } from "../utils/response";
 
+const projectAccessFilter = (userId: string) => ({
+  OR: [{ ownerId: userId }, { members: { some: { userId } } }],
+});
+
 /**
  * @swagger
  * /dashboard/assigned-tasks:
@@ -37,7 +41,7 @@ import { sendSuccess, sendError, sendServerError } from "../utils/response";
  */
 export const getAssignedTasks = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const authReq = req as AuthRequest;
@@ -54,6 +58,7 @@ export const getAssignedTasks = async (
             userId: authReq.user.id,
           },
         },
+        project: projectAccessFilter(authReq.user.id),
       },
       include: {
         project: {
@@ -103,7 +108,7 @@ export const getAssignedTasks = async (
   } catch (error) {
     console.error(
       "Erreur lors de la récupération des tâches assignées:",
-      error
+      error,
     );
     sendServerError(res, "Erreur lors de la récupération des tâches assignées");
   }
@@ -150,7 +155,7 @@ export const getAssignedTasks = async (
  */
 export const getProjectsWithTasks = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const authReq = req as AuthRequest;
@@ -163,6 +168,7 @@ export const getProjectsWithTasks = async (
     // Récupérer tous les projets où l'utilisateur a des tâches assignées
     const projects = await prisma.project.findMany({
       where: {
+        ...projectAccessFilter(authReq.user.id),
         tasks: {
           some: {
             assignees: {
@@ -235,11 +241,11 @@ export const getProjectsWithTasks = async (
   } catch (error) {
     console.error(
       "Erreur lors de la récupération des projets avec tâches:",
-      error
+      error,
     );
     sendServerError(
       res,
-      "Erreur lors de la récupération des projets avec tâches"
+      "Erreur lors de la récupération des projets avec tâches",
     );
   }
 };
@@ -250,7 +256,7 @@ export const getProjectsWithTasks = async (
  */
 export const getDashboardStats = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const authReq = req as AuthRequest;
@@ -268,6 +274,7 @@ export const getDashboardStats = async (
             userId: authReq.user.id,
           },
         },
+        project: projectAccessFilter(authReq.user.id),
       },
     });
 
@@ -278,6 +285,7 @@ export const getDashboardStats = async (
             userId: authReq.user.id,
           },
         },
+        project: projectAccessFilter(authReq.user.id),
         priority: {
           in: ["URGENT", "HIGH"],
         },
@@ -291,6 +299,7 @@ export const getDashboardStats = async (
             userId: authReq.user.id,
           },
         },
+        project: projectAccessFilter(authReq.user.id),
         dueDate: {
           lt: new Date(),
         },
@@ -308,6 +317,7 @@ export const getDashboardStats = async (
             userId: authReq.user.id,
           },
         },
+        project: projectAccessFilter(authReq.user.id),
       },
       _count: {
         status: true,
@@ -317,6 +327,7 @@ export const getDashboardStats = async (
     // Statistiques des projets
     const projectsCount = await prisma.project.count({
       where: {
+        ...projectAccessFilter(authReq.user.id),
         tasks: {
           some: {
             assignees: {
@@ -334,10 +345,13 @@ export const getDashboardStats = async (
         total: assignedTasksCount,
         urgent: urgentTasksCount,
         overdue: overdueTasksCount,
-        byStatus: tasksByStatus.reduce((acc, item) => {
-          acc[item.status] = item._count.status;
-          return acc;
-        }, {} as Record<string, number>),
+        byStatus: tasksByStatus.reduce(
+          (acc, item) => {
+            acc[item.status] = item._count.status;
+            return acc;
+          },
+          {} as Record<string, number>,
+        ),
       },
       projects: {
         total: projectsCount,

@@ -11,7 +11,7 @@ import prisma from "../lib/prisma";
 export const authenticateToken = async (
   req: AuthRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     // Extraire le token du header Authorization
@@ -28,7 +28,7 @@ export const authenticateToken = async (
 
     // Récupérer l'utilisateur depuis la base de données
     const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
+      where: { id: decoded.sub },
       select: {
         id: true,
         email: true,
@@ -67,7 +67,7 @@ export const authenticateToken = async (
 export const optionalAuth = async (
   req: AuthRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
@@ -80,7 +80,7 @@ export const optionalAuth = async (
 
     const decoded = verifyToken(token);
     const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
+      where: { id: decoded.sub },
       select: {
         id: true,
         email: true,

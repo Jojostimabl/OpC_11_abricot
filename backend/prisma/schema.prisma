@@ -44,9 +44,14 @@ model Project {
   @@map("projects")
 }
 
+enum ProjectRole {
+  ADMIN
+  CONTRIBUTOR
+}
+
 model ProjectMember {
   id        String   @id @default(cuid())
-  role      String   @default("CONTRIBUTOR") // ADMIN ou CONTRIBUTOR
+  role      ProjectRole   @default(CONTRIBUTOR)
   joinedAt  DateTime @default(now())
 
   // Relations

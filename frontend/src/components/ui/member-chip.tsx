@@ -10,7 +10,7 @@ export function MemberChip({ member, showName = false }: MemberChipProps) {
     <span className="inline-flex min-h-[27px] items-center gap-1 text-sm text-muted">
       <span
         aria-hidden="true"
-        className="grid size-[27px] shrink-0 place-items-center rounded-full border border-white bg-surface-muted text-[10px] font-normal tracking-[0.02em] text-[#0f0f0f]"
+        className="grid size-[27px] shrink-0 place-items-center rounded-full border border-white bg-surface-muted text-xs font-normal tracking-[0.02em] text-[#0f0f0f]"
       >
         {member.initials}
       </span>

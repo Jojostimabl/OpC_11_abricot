@@ -7,9 +7,10 @@ type ProjectCardProps = {
 };
 
 export function ProjectCard({ project }: ProjectCardProps) {
-  const progress = Math.round(
-    (project.completedTasks / project.totalTasks) * 100,
-  );
+  const progress =
+    project.totalTasks > 0
+      ? Math.round((project.completedTasks / project.totalTasks) * 100)
+      : 0;
   const [owner, ...contributors] = project.members;
 
   return (
@@ -29,7 +30,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
 
       <div className="mt-14">
-        <div className="flex items-center justify-between text-xs text-muted">
+        <div className="flex items-center justify-between text-sm text-muted">
           <span>Progression</span>
           <span className="text-ink">{progress}%</span>
         </div>
@@ -47,19 +48,23 @@ export function ProjectCard({ project }: ProjectCardProps) {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <p className="mt-2 text-[10px] text-muted">
+        <p className="mt-2 text-sm text-muted">
           {project.completedTasks}/{project.totalTasks} tâches terminées
         </p>
       </div>
 
       <div className="mt-auto pt-8">
-        <div className="flex items-center gap-2 text-[10px] text-muted">
+        <div className="flex items-center gap-2 text-sm text-muted">
           <UsersIcon className="size-3" />
           Équipe ({project.members.length})
         </div>
         <div className="mt-4 flex items-center gap-1">
           {owner ? (
-            <span className="grid size-[27px] place-items-center rounded-full bg-brand-soft text-[10px] text-[#0f0f0f]">
+            <span
+              role="img"
+              aria-label={`Propriétaire : ${owner.name}`}
+              className="grid size-[27px] place-items-center rounded-full bg-brand-soft text-xs text-[#0f0f0f]"
+            >
               {owner.initials}
             </span>
           ) : null}
@@ -69,9 +74,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
           <span className="ml-1 flex -space-x-2">
             {contributors.map((member) => (
               <span
-                key={member.initials}
-                title={member.name}
-                className="grid size-[27px] place-items-center rounded-full border border-white bg-line text-[10px] text-[#0f0f0f]"
+                key={member.id ?? `${member.email}-${member.initials}`}
+                role="img"
+                aria-label={member.name}
+                className="grid size-[27px] place-items-center rounded-full border border-white bg-line text-xs text-[#0f0f0f]"
               >
                 {member.initials}
               </span>

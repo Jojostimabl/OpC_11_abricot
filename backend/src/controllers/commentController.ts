@@ -9,7 +9,11 @@ import {
   validateCreateCommentData,
   validateUpdateCommentData,
 } from "../utils/validation";
-import { hasProjectAccess, canModifyTasks } from "../utils/permissions";
+import {
+  canComment,
+  hasProjectAccess,
+  isProjectAdmin,
+} from "../utils/permissions";
 import {
   sendSuccess,
   sendError,
@@ -23,7 +27,7 @@ import {
  */
 export const createComment = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -42,14 +46,14 @@ export const createComment = async (
       sendValidationError(
         res,
         "Données de création de commentaire invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
 
     // Vérifier l'accès au projet
-    const hasAccess = await hasProjectAccess(authReq.user.id, projectId);
-    if (!hasAccess) {
+    const mayComment = await canComment(authReq.user.id, projectId);
+    if (!mayComment) {
       sendError(res, "Accès refusé au projet", "FORBIDDEN", 403);
       return;
     }
@@ -104,7 +108,7 @@ export const createComment = async (
  */
 export const getComments = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -170,7 +174,7 @@ export const getComments = async (
  */
 export const getComment = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -233,7 +237,7 @@ export const getComment = async (
  */
 export const updateComment = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -252,7 +256,7 @@ export const updateComment = async (
       sendValidationError(
         res,
         "Données de mise à jour invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -286,7 +290,7 @@ export const updateComment = async (
         res,
         "Vous ne pouvez modifier que vos propres commentaires",
         "FORBIDDEN",
-        403
+        403,
       );
       return;
     }
@@ -329,7 +333,7 @@ export const updateComment = async (
  */
 export const deleteComment = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -365,13 +369,13 @@ export const deleteComment = async (
     }
 
     // Vérifier que l'utilisateur est l'auteur du commentaire ou a les permissions de modération
-    const canModify = await canModifyTasks(authReq.user.id, projectId);
-    if (existingComment.authorId !== authReq.user.id && !canModify) {
+    const canModerate = await isProjectAdmin(authReq.user.id, projectId);
+    if (existingComment.authorId !== authReq.user.id && !canModerate) {
       sendError(
         res,
         "Vous ne pouvez supprimer que vos propres commentaires",
         "FORBIDDEN",
-        403
+        403,
       );
       return;
     }

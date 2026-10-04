@@ -244,6 +244,8 @@ export const validateCreateProjectData = (data: {
 export const validateUpdateProjectData = (data: {
   name?: string;
   description?: string;
+  contributorIds?: string[];
+  memberRoles?: Record<string, "ADMIN" | "CONTRIBUTOR">;
 }): ValidationError[] => {
   const errors: ValidationError[] = [];
 
@@ -275,6 +277,37 @@ export const validateUpdateProjectData = (data: {
     });
   }
 
+  if (data.contributorIds !== undefined) {
+    if (
+      !Array.isArray(data.contributorIds) ||
+      data.contributorIds.some((id) => typeof id !== "string" || !id.trim())
+    ) {
+      errors.push({
+        field: "contributorIds",
+        message: "Les contributeurs doivent être une liste d’identifiants valides",
+      });
+    }
+  }
+
+  if (data.memberRoles !== undefined) {
+    if (
+      !Array.isArray(data.contributorIds) ||
+      !data.memberRoles ||
+      typeof data.memberRoles !== "object" ||
+      Array.isArray(data.memberRoles) ||
+      Object.entries(data.memberRoles).some(
+        ([userId, role]) =>
+          !data.contributorIds?.includes(userId) ||
+          (role !== "ADMIN" && role !== "CONTRIBUTOR"),
+      )
+    ) {
+      errors.push({
+        field: "memberRoles",
+        message: "Les rôles des membres sont invalides",
+      });
+    }
+  }
+
   return errors;
 };
 
@@ -286,6 +319,7 @@ export const validateUpdateProjectData = (data: {
 export const validateCreateTaskData = (data: {
   title: string;
   description?: string;
+  status?: string;
   priority?: string;
   dueDate?: string;
   assigneeIds?: string[];
@@ -312,6 +346,16 @@ export const validateCreateTaskData = (data: {
     errors.push({
       field: "description",
       message: "La description ne peut pas dépasser 1000 caractères",
+    });
+  }
+
+  if (
+    data.status &&
+    !["TODO", "IN_PROGRESS", "DONE", "CANCELLED"].includes(data.status)
+  ) {
+    errors.push({
+      field: "status",
+      message: "Le statut doit être TODO, IN_PROGRESS, DONE ou CANCELLED",
     });
   }
 

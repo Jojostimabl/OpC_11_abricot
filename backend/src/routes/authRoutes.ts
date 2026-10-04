@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import {
   register,
   login,
@@ -10,13 +11,25 @@ import { authenticateToken } from "../middleware/auth";
 
 const router = Router();
 
+const authenticationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Trop de tentatives. Réessayez dans quelques minutes.",
+    error: "TOO_MANY_REQUESTS",
+  },
+});
+
 /**
  * @route   POST /auth/register
  * @desc    Inscription d'un nouvel utilisateur
  * @access  Public
  * @body    { email: string, password: string, name?: string }
  */
-router.post("/register", register);
+router.post("/register", authenticationLimiter, register);
 
 /**
  * @route   POST /auth/login
@@ -24,7 +37,7 @@ router.post("/register", register);
  * @access  Public
  * @body    { email: string, password: string }
  */
-router.post("/login", login);
+router.post("/login", authenticationLimiter, login);
 
 /**
  * @route   GET /auth/profile

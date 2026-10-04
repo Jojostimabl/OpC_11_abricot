@@ -1,8 +1,13 @@
-export type TaskStatus = "À faire" | "En cours" | "Terminée";
+export type TaskStatus = "À faire" | "En cours" | "Terminée" | "Annulée";
+
+export type ProjectMemberRole = "ADMIN" | "CONTRIBUTOR";
 
 export type Member = {
+  id?: string;
   initials: string;
   name: string;
+  email?: string;
+  role?: ProjectMemberRole;
 };
 
 export type Project = {
@@ -12,7 +17,8 @@ export type Project = {
   completedTasks: number;
   totalTasks: number;
   members: Member[];
-  role: "Propriétaire" | "Contributrice";
+  role: "Propriétaire" | "Administrateur" | "Contributeur";
+  userRole?: ProjectMemberRole;
 };
 
 export type Task = {
@@ -24,6 +30,7 @@ export type Task = {
   dueDate: string;
   dueDateISO: string;
   status: TaskStatus;
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
   assignees: Member[];
   comments: number;
 };
@@ -63,7 +70,7 @@ export const projects: Project[] = [
     completedTasks: 2,
     totalTasks: 10,
     members: [members[0], members[2]],
-    role: "Contributrice",
+    role: "Contributeur",
   },
   {
     id: "design-system",
@@ -93,7 +100,7 @@ export const projects: Project[] = [
     completedTasks: 4,
     totalTasks: 7,
     members: [members[0], members[2]],
-    role: "Contributrice",
+    role: "Contributeur",
   },
 ];
 
@@ -107,6 +114,7 @@ export const tasks: Task[] = [
     dueDate: "9 mars",
     dueDateISO: "2026-03-09",
     status: "À faire",
+    priority: "MEDIUM",
     assignees: members.slice(0, 2),
     comments: 2,
   },
@@ -119,6 +127,7 @@ export const tasks: Task[] = [
     dueDate: "12 mars",
     dueDateISO: "2026-03-12",
     status: "En cours",
+    priority: "MEDIUM",
     assignees: members.slice(1),
     comments: 4,
   },
@@ -131,6 +140,7 @@ export const tasks: Task[] = [
     dueDate: "16 mars",
     dueDateISO: "2026-03-16",
     status: "Terminée",
+    priority: "MEDIUM",
     assignees: [members[2]],
     comments: 1,
   },
@@ -144,6 +154,7 @@ export const tasks: Task[] = [
     dueDate: "18 mars",
     dueDateISO: "2026-03-18",
     status: "À faire",
+    priority: "MEDIUM",
     assignees: [members[0], members[2]],
     comments: 3,
   },
@@ -157,6 +168,7 @@ export const tasks: Task[] = [
     dueDate: "21 mars",
     dueDateISO: "2026-03-21",
     status: "En cours",
+    priority: "MEDIUM",
     assignees: [members[0]],
     comments: 2,
   },
@@ -169,6 +181,7 @@ export const tasks: Task[] = [
     dueDate: "25 mars",
     dueDateISO: "2026-03-25",
     status: "À faire",
+    priority: "MEDIUM",
     assignees: members.slice(1),
     comments: 1,
   },

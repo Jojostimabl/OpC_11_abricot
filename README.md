@@ -120,7 +120,7 @@ Le script crée les éléments suivants :
 
 ### Rôles Utilisateur
 
-- **Administrateur de projet** : Peut éditer, supprimer le projet, créer et supprimer des tâches
+- **Administrateur de projet** : Peut éditer le projet, créer et supprimer des tâches
 - **Contributeur** : Peut créer et supprimer des tâches
 - **Aucun accès** : Ne peut pas accéder au projet
 

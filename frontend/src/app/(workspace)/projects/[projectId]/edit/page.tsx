@@ -2,36 +2,25 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectForm } from "@/components/projects/project-form";
 import { PageHeading } from "@/components/ui/page-heading";
-import { getProject, projects } from "@/data/demo";
+import { getUserProject } from "@/lib/api/project-data";
+import { requireCurrentUser } from "@/lib/auth/session";
 
 type EditProjectPageProps = {
   params: Promise<{ projectId: string }>;
 };
 
-export function generateStaticParams() {
-  return projects.map((project) => ({ projectId: project.id }));
-}
-
-export async function generateMetadata({
-  params,
-}: EditProjectPageProps): Promise<Metadata> {
-  const { projectId } = await params;
-  const project = getProject(projectId);
-
-  return {
-    title: project
-      ? `Modifier ${project.name} | Abricot`
-      : "Projet introuvable",
-  };
-}
+export const metadata: Metadata = {
+  title: "Modifier le projet | Abricot",
+};
 
 export default async function EditProjectPage({
   params,
 }: EditProjectPageProps) {
   const { projectId } = await params;
-  const project = getProject(projectId);
+  const user = await requireCurrentUser();
+  const project = await getUserProject(projectId, user);
 
-  if (!project) {
+  if (!project || project.userRole !== "ADMIN") {
     notFound();
   }
 
@@ -41,7 +30,7 @@ export default async function EditProjectPage({
         title="Modifier le projet"
         description="Mettez à jour les informations et les contributeurs de ce projet."
       />
-      <ProjectForm project={project} />
+      <ProjectForm project={project} currentUserId={user.id} />
     </div>
   );
 }

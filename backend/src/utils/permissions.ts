@@ -1,180 +1,120 @@
-import { Role } from "../types";
 import prisma from "../lib/prisma";
+import { Role } from "../types";
+import {
+  isProjectActionAllowed,
+  type ProjectAction,
+} from "./authorizationPolicy";
 
 /**
- * Vérifie si un utilisateur a accès à un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns true si l'utilisateur a accès, false sinon
- */
-export const hasProjectAccess = async (
-  userId: string,
-  projectId: string
-): Promise<boolean> => {
-  try {
-    const project = await prisma.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [
-          { ownerId: userId },
-          {
-            members: {
-              some: {
-                userId: userId,
-              },
-            },
-          },
-        ],
-      },
-    });
-
-    return !!project;
-  } catch (error) {
-    console.error("Erreur lors de la vérification d'accès au projet:", error);
-    return false;
-  }
-};
-
-/**
- * Vérifie si un utilisateur est administrateur d'un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns true si l'utilisateur est admin, false sinon
- */
-export const isProjectAdmin = async (
-  userId: string,
-  projectId: string
-): Promise<boolean> => {
-  try {
-    const project = await prisma.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [
-          { ownerId: userId },
-          {
-            members: {
-              some: {
-                userId: userId,
-                role: Role.ADMIN,
-              },
-            },
-          },
-        ],
-      },
-    });
-
-    return !!project;
-  } catch (error) {
-    console.error("Erreur lors de la vérification des droits d'admin:", error);
-    return false;
-  }
-};
-
-/**
- * Vérifie si un utilisateur est propriétaire d'un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns true si l'utilisateur est propriétaire, false sinon
- */
-export const isProjectOwner = async (
-  userId: string,
-  projectId: string
-): Promise<boolean> => {
-  try {
-    const project = await prisma.project.findFirst({
-      where: {
-        id: projectId,
-        ownerId: userId,
-      },
-    });
-
-    return !!project;
-  } catch (error) {
-    console.error("Erreur lors de la vérification de propriété:", error);
-    return false;
-  }
-};
-
-/**
- * Vérifie si un utilisateur peut créer des tâches dans un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns true si l'utilisateur peut créer des tâches, false sinon
- */
-export const canCreateTasks = async (
-  userId: string,
-  projectId: string
-): Promise<boolean> => {
-  return await hasProjectAccess(userId, projectId);
-};
-
-/**
- * Vérifie si un utilisateur peut modifier/supprimer des tâches dans un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns true si l'utilisateur peut modifier des tâches, false sinon
- */
-export const canModifyTasks = async (
-  userId: string,
-  projectId: string
-): Promise<boolean> => {
-  return await hasProjectAccess(userId, projectId);
-};
-
-/**
- * Vérifie si un utilisateur peut modifier un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns true si l'utilisateur peut modifier le projet, false sinon
- */
-export const canModifyProject = async (
-  userId: string,
-  projectId: string
-): Promise<boolean> => {
-  return await isProjectAdmin(userId, projectId);
-};
-
-/**
- * Vérifie si un utilisateur peut supprimer un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns true si l'utilisateur peut supprimer le projet, false sinon
- */
-export const canDeleteProject = async (
-  userId: string,
-  projectId: string
-): Promise<boolean> => {
-  return await isProjectOwner(userId, projectId);
-};
-
-/**
- * Récupère le rôle d'un utilisateur dans un projet
- * @param userId - ID de l'utilisateur
- * @param projectId - ID du projet
- * @returns Le rôle de l'utilisateur ou null s'il n'a pas accès
+ * Calcule le rôle effectif à partir de la base au moment de chaque requête.
+ * Le propriétaire est toujours administrateur, même sans ligne ProjectMember.
  */
 export const getUserProjectRole = async (
   userId: string,
-  projectId: string
+  projectId: string,
 ): Promise<Role | null> => {
-  try {
-    // Vérifier si l'utilisateur est propriétaire
-    const isOwner = await isProjectOwner(userId, projectId);
-    if (isOwner) {
-      return Role.ADMIN;
-    }
-
-    // Vérifier le rôle dans les membres
-    const membership = await prisma.projectMember.findFirst({
-      where: {
-        userId: userId,
-        projectId: projectId,
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: {
+      ownerId: true,
+      members: {
+        where: { userId },
+        take: 1,
+        select: { role: true },
       },
-    });
+    },
+  });
 
-    return membership ? (membership.role as Role) : null;
-  } catch (error) {
-    console.error("Erreur lors de la récupération du rôle:", error);
+  if (!project) {
     return null;
   }
+
+  if (project.ownerId === userId) {
+    return Role.ADMIN;
+  }
+
+  const memberRole = project.members[0]?.role;
+
+  return memberRole && Object.values(Role).includes(memberRole as Role)
+    ? (memberRole as Role)
+    : null;
 };
+
+export const canPerformProjectAction = async (
+  userId: string,
+  projectId: string,
+  action: ProjectAction,
+): Promise<boolean> => {
+  if (action === "DELETE_PROJECT") {
+    return isProjectOwner(userId, projectId);
+  }
+
+  const role = await getUserProjectRole(userId, projectId);
+
+  return isProjectActionAllowed(role, action);
+};
+
+export const hasProjectAccess = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  canPerformProjectAction(userId, projectId, "VIEW_PROJECT");
+
+export const isProjectAdmin = async (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  (await getUserProjectRole(userId, projectId)) === Role.ADMIN;
+
+export const isProjectOwner = async (
+  userId: string,
+  projectId: string,
+): Promise<boolean> => {
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { ownerId: true },
+  });
+
+  return project?.ownerId === userId;
+};
+
+export const canCreateTasks = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  canPerformProjectAction(userId, projectId, "CREATE_TASK");
+
+export const canModifyTasks = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  canPerformProjectAction(userId, projectId, "UPDATE_TASK");
+
+export const canDeleteTasks = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  canPerformProjectAction(userId, projectId, "DELETE_TASK");
+
+export const canModifyProject = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  canPerformProjectAction(userId, projectId, "UPDATE_PROJECT");
+
+export const canDeleteProject = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  canPerformProjectAction(userId, projectId, "DELETE_PROJECT");
+
+export const canManageContributors = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> =>
+  canPerformProjectAction(userId, projectId, "MANAGE_CONTRIBUTORS");
+
+export const canComment = (
+  userId: string,
+  projectId: string,
+): Promise<boolean> => canPerformProjectAction(userId, projectId, "COMMENT");

@@ -9,6 +9,7 @@ import {
   hasProjectAccess,
   canCreateTasks,
   canModifyTasks,
+  canDeleteTasks,
 } from "../utils/permissions";
 import {
   sendSuccess,
@@ -29,7 +30,7 @@ import { getTaskComments } from "../utils/taskComments";
  */
 export const createTask = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -41,6 +42,7 @@ export const createTask = async (
     const {
       title,
       description,
+      status,
       priority,
       dueDate,
       assigneeIds,
@@ -56,6 +58,7 @@ export const createTask = async (
     const validationErrors = validateCreateTaskData({
       title,
       description,
+      status,
       priority,
       dueDate,
       assigneeIds,
@@ -64,7 +67,7 @@ export const createTask = async (
       sendValidationError(
         res,
         "Données de création de tâche invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -93,7 +96,7 @@ export const createTask = async (
         res,
         "Vous n'avez pas les permissions pour créer des tâches dans ce projet",
         "FORBIDDEN",
-        403
+        403,
       );
       return;
     }
@@ -102,14 +105,14 @@ export const createTask = async (
     if (assigneeIds && assigneeIds.length > 0) {
       const areValidMembers = await validateProjectMembers(
         projectId,
-        assigneeIds
+        assigneeIds,
       );
       if (!areValidMembers) {
         sendError(
           res,
           "Certains utilisateurs assignés ne sont pas membres du projet",
           "INVALID_ASSIGNEES",
-          400
+          400,
         );
         return;
       }
@@ -119,6 +122,7 @@ export const createTask = async (
     const taskData = {
       title: title.trim(),
       description: description?.trim() || null,
+      status: status || "TODO",
       priority: priority || "MEDIUM",
       dueDate: dueDate ? new Date(dueDate) : null,
       projectId,
@@ -159,7 +163,7 @@ export const createTask = async (
         res,
         "Erreur lors de la récupération de la tâche créée",
         "TASK_NOT_FOUND",
-        404
+        404,
       );
       return;
     }
@@ -267,25 +271,29 @@ export const getTasks = async (req: Request, res: Response): Promise<void> => {
             name: true,
           },
         },
+        assignees: {
+          select: {
+            id: true,
+            assignedAt: true,
+            user: { select: { id: true, email: true, name: true } },
+          },
+        },
+        comments: {
+          select: {
+            id: true,
+            content: true,
+            createdAt: true,
+            updatedAt: true,
+            author: { select: { id: true, email: true, name: true } },
+          },
+          orderBy: { createdAt: "asc" },
+        },
       },
       orderBy: [{ priority: "desc" }, { createdAt: "desc" }],
     });
 
-    // Ajouter les assignations et commentaires pour chaque tâche
-    const tasksWithAssignments = await Promise.all(
-      tasks.map(async (task) => {
-        const assignees = await getTaskAssignments(task.id);
-        const comments = await getTaskComments(task.id);
-        return {
-          ...task,
-          assignees,
-          comments,
-        };
-      })
-    );
-
     sendSuccess(res, "Tâches récupérées avec succès", {
-      tasks: tasksWithAssignments,
+      tasks,
     });
   } catch (error) {
     console.error("Erreur lors de la récupération des tâches:", error);
@@ -367,7 +375,7 @@ export const getTask = async (req: Request, res: Response): Promise<void> => {
  */
 export const updateTask = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -400,7 +408,7 @@ export const updateTask = async (
       sendValidationError(
         res,
         "Données de mise à jour invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -419,7 +427,7 @@ export const updateTask = async (
         res,
         "Vous n'avez pas les permissions pour modifier des tâches dans ce projet",
         "FORBIDDEN",
-        403
+        403,
       );
       return;
     }
@@ -441,14 +449,14 @@ export const updateTask = async (
     if (assigneeIds && assigneeIds.length > 0) {
       const areValidMembers = await validateProjectMembers(
         projectId,
-        assigneeIds
+        assigneeIds,
       );
       if (!areValidMembers) {
         sendError(
           res,
           "Certains utilisateurs assignés ne sont pas membres du projet",
           "INVALID_ASSIGNEES",
-          400
+          400,
         );
         return;
       }
@@ -522,7 +530,7 @@ export const updateTask = async (
  */
 export const deleteTask = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const projectId = req.params.id;
@@ -542,13 +550,13 @@ export const deleteTask = async (
     }
 
     // Vérifier les permissions pour modifier des tâches
-    const canModify = await canModifyTasks(authReq.user.id, projectId);
-    if (!canModify) {
+    const canDelete = await canDeleteTasks(authReq.user.id, projectId);
+    if (!canDelete) {
       sendError(
         res,
         "Vous n'avez pas les permissions pour supprimer des tâches dans ce projet",
         "FORBIDDEN",
-        403
+        403,
       );
       return;
     }

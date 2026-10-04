@@ -5,17 +5,18 @@ import {
   UpdateProjectRequest,
   AddContributorRequest,
   AuthRequest,
+  Role,
 } from "../types";
 import {
+  isValidEmail,
   validateCreateProjectData,
   validateUpdateProjectData,
 } from "../utils/validation";
 import {
   hasProjectAccess,
-  isProjectAdmin,
-  isProjectOwner,
   canModifyProject,
   canDeleteProject,
+  canManageContributors,
   getUserProjectRole,
 } from "../utils/permissions";
 import {
@@ -84,7 +85,7 @@ import {
  */
 export const createProject = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { name, description, contributors }: CreateProjectRequest = req.body;
@@ -105,7 +106,7 @@ export const createProject = async (
       sendValidationError(
         res,
         "Données de création de projet invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -143,6 +144,7 @@ export const createProject = async (
     if (contributors && contributors.length > 0) {
       const contributorUsers = await prisma.user.findMany({
         where: {
+          id: { not: authReq.user.id },
           email: {
             in: contributors.map((email) => email.toLowerCase()),
           },
@@ -206,7 +208,7 @@ export const createProject = async (
       res,
       "Projet créé avec succès",
       { project: projectWithMembers },
-      201
+      201,
     );
   } catch (error) {
     console.error("Erreur lors de la création du projet:", error);
@@ -248,7 +250,7 @@ export const createProject = async (
  */
 export const getProjects = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const authReq = req as AuthRequest;
@@ -290,6 +292,9 @@ export const getProjects = async (
             },
           },
         },
+        tasks: {
+          select: { status: true },
+        },
         _count: {
           select: {
             tasks: true,
@@ -309,7 +314,7 @@ export const getProjects = async (
           ...project,
           userRole: role,
         };
-      })
+      }),
     );
 
     sendSuccess(res, "Projets récupérés avec succès", {
@@ -327,7 +332,7 @@ export const getProjects = async (
  */
 export const getProject = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { id } = req.params;
@@ -411,11 +416,12 @@ export const getProject = async (
  */
 export const updateProject = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { id } = req.params;
-    const { name, description }: UpdateProjectRequest = req.body;
+    const { name, description, contributorIds, memberRoles }: UpdateProjectRequest =
+      req.body;
     const authReq = req as AuthRequest;
 
     if (!authReq.user) {
@@ -424,12 +430,17 @@ export const updateProject = async (
     }
 
     // Validation des données
-    const validationErrors = validateUpdateProjectData({ name, description });
+    const validationErrors = validateUpdateProjectData({
+      name,
+      description,
+      contributorIds,
+      memberRoles,
+    });
     if (validationErrors.length > 0) {
       sendValidationError(
         res,
         "Données de mise à jour invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -441,8 +452,16 @@ export const updateProject = async (
         res,
         "Vous n'avez pas les permissions pour modifier ce projet",
         "FORBIDDEN",
-        403
+        403,
       );
+      return;
+    }
+
+    if (
+      (contributorIds !== undefined || memberRoles !== undefined) &&
+      !(await canManageContributors(authReq.user.id, id))
+    ) {
+      sendError(res, "Gestion des contributeurs interdite", "FORBIDDEN", 403);
       return;
     }
 
@@ -455,34 +474,103 @@ export const updateProject = async (
       updateData.description = description?.trim() || null;
     }
 
-    const updatedProject = await prisma.project.update({
+    const project = await prisma.project.findUnique({
       where: { id },
-      data: updateData,
-      include: {
-        owner: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-          },
-        },
-        members: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                email: true,
-                name: true,
-              },
+      select: {
+        ownerId: true,
+        members: { select: { userId: true, role: true } },
+      },
+    });
+
+    if (!project) {
+      sendError(res, "Projet non trouvé", "PROJECT_NOT_FOUND", 404);
+      return;
+    }
+
+    const nextContributorIds = contributorIds
+      ? [...new Set(contributorIds)]
+      : null;
+
+    if (nextContributorIds) {
+      if (nextContributorIds.includes(project.ownerId)) {
+        sendError(
+          res,
+          "Le propriétaire ne peut pas être ajouté comme contributeur",
+          "INVALID_CONTRIBUTORS",
+          400,
+        );
+        return;
+      }
+
+      const existingUsers = await prisma.user.count({
+        where: { id: { in: nextContributorIds } },
+      });
+
+      if (existingUsers !== nextContributorIds.length) {
+        sendError(
+          res,
+          "Certains contributeurs sont introuvables",
+          "INVALID_CONTRIBUTORS",
+          400,
+        );
+        return;
+      }
+    }
+
+    const currentIds = new Set(project.members.map(({ userId }) => userId));
+    const nextIds = new Set(nextContributorIds ?? currentIds);
+    const removedIds = [...currentIds].filter((userId) => !nextIds.has(userId));
+    const addedIds = [...nextIds].filter((userId) => !currentIds.has(userId));
+    const changedRoles = project.members.filter(
+      (member) =>
+        nextIds.has(member.userId) &&
+        memberRoles?.[member.userId] !== undefined &&
+        member.role !== memberRoles[member.userId],
+    );
+
+    const updatedProject = await prisma.$transaction(async (transaction) => {
+      if (Object.keys(updateData).length > 0) {
+        await transaction.project.update({ where: { id }, data: updateData });
+      }
+
+      if (removedIds.length > 0) {
+        await transaction.taskAssignee.deleteMany({
+          where: { userId: { in: removedIds }, task: { projectId: id } },
+        });
+        await transaction.projectMember.deleteMany({
+          where: { projectId: id, userId: { in: removedIds } },
+        });
+      }
+
+      if (addedIds.length > 0) {
+        await transaction.projectMember.createMany({
+          data: addedIds.map((userId) => ({
+            projectId: id,
+            userId,
+            role: memberRoles?.[userId] ?? "CONTRIBUTOR",
+          })),
+        });
+      }
+
+      for (const member of changedRoles) {
+        await transaction.projectMember.update({
+          where: { userId_projectId: { userId: member.userId, projectId: id } },
+          data: { role: memberRoles![member.userId] },
+        });
+      }
+
+      return transaction.project.findUnique({
+        where: { id },
+        include: {
+          owner: { select: { id: true, email: true, name: true } },
+          members: {
+            include: {
+              user: { select: { id: true, email: true, name: true } },
             },
           },
+          _count: { select: { tasks: true } },
         },
-        _count: {
-          select: {
-            tasks: true,
-          },
-        },
-      },
+      });
     });
 
     sendSuccess(res, "Projet mis à jour avec succès", {
@@ -500,7 +588,7 @@ export const updateProject = async (
  */
 export const deleteProject = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { id } = req.params;
@@ -518,7 +606,7 @@ export const deleteProject = async (
         res,
         "Vous n'avez pas les permissions pour supprimer ce projet",
         "FORBIDDEN",
-        403
+        403,
       );
       return;
     }
@@ -541,11 +629,11 @@ export const deleteProject = async (
  */
 export const addContributor = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { id } = req.params;
-    const { email, role = "CONTRIBUTOR" }: AddContributorRequest = req.body;
+    const { email, role = Role.CONTRIBUTOR }: AddContributorRequest = req.body;
     const authReq = req as AuthRequest;
 
     if (!authReq.user) {
@@ -554,14 +642,24 @@ export const addContributor = async (
     }
 
     // Vérifier les permissions
-    const canModify = await canModifyProject(authReq.user.id, id);
-    if (!canModify) {
+    const canManage = await canManageContributors(authReq.user.id, id);
+    if (!canManage) {
       sendError(
         res,
         "Vous n'avez pas les permissions pour modifier ce projet",
         "FORBIDDEN",
-        403
+        403,
       );
+      return;
+    }
+
+    if (!Object.values(Role).includes(role as Role)) {
+      sendError(res, "Rôle invalide", "INVALID_ROLE", 400);
+      return;
+    }
+
+    if (typeof email !== "string" || !isValidEmail(email)) {
+      sendError(res, "Adresse email invalide", "INVALID_EMAIL", 400);
       return;
     }
 
@@ -572,6 +670,26 @@ export const addContributor = async (
 
     if (!user) {
       sendError(res, "Utilisateur non trouvé", "USER_NOT_FOUND", 404);
+      return;
+    }
+
+    const project = await prisma.project.findUnique({
+      where: { id },
+      select: { ownerId: true },
+    });
+
+    if (!project) {
+      sendError(res, "Projet non trouvé", "PROJECT_NOT_FOUND", 404);
+      return;
+    }
+
+    if (project.ownerId === user.id) {
+      sendError(
+        res,
+        "Le propriétaire est déjà administrateur du projet",
+        "USER_IS_PROJECT_OWNER",
+        409,
+      );
       return;
     }
 
@@ -590,7 +708,7 @@ export const addContributor = async (
         res,
         "L'utilisateur est déjà membre de ce projet",
         "USER_ALREADY_MEMBER",
-        409
+        409,
       );
       return;
     }
@@ -600,7 +718,7 @@ export const addContributor = async (
       data: {
         userId: user.id,
         projectId: id,
-        role: role as "ADMIN" | "CONTRIBUTOR",
+        role,
       },
     });
 
@@ -617,7 +735,7 @@ export const addContributor = async (
  */
 export const removeContributor = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { id, userId } = req.params;
@@ -629,36 +747,54 @@ export const removeContributor = async (
     }
 
     // Vérifier les permissions
-    const canModify = await canModifyProject(authReq.user.id, id);
-    if (!canModify) {
+    const canManage = await canManageContributors(authReq.user.id, id);
+    if (!canManage) {
       sendError(
         res,
         "Vous n'avez pas les permissions pour modifier ce projet",
         "FORBIDDEN",
-        403
+        403,
       );
       return;
     }
 
     // Vérifier que l'utilisateur n'essaie pas de se retirer lui-même s'il est propriétaire
-    const isOwner = await isProjectOwner(authReq.user.id, id);
-    if (isOwner && authReq.user.id === userId) {
+    const project = await prisma.project.findUnique({
+      where: { id },
+      select: { ownerId: true },
+    });
+
+    if (!project) {
+      sendError(res, "Projet non trouvé", "PROJECT_NOT_FOUND", 404);
+      return;
+    }
+
+    if (project.ownerId === userId) {
       sendError(
         res,
         "Le propriétaire du projet ne peut pas se retirer",
         "CANNOT_REMOVE_OWNER",
-        400
+        400,
       );
       return;
     }
 
-    // Supprimer le membre
-    await prisma.projectMember.deleteMany({
-      where: {
-        userId,
-        projectId: id,
-      },
-    });
+    // Révoquer aussi les assignations pour ne laisser aucune donnée du projet
+    // dans le tableau de bord d'un ancien membre.
+    await prisma.$transaction([
+      prisma.taskAssignee.deleteMany({
+        where: {
+          userId,
+          task: { projectId: id },
+        },
+      }),
+      prisma.projectMember.deleteMany({
+        where: {
+          userId,
+          projectId: id,
+        },
+      }),
+    ]);
 
     sendSuccess(res, "Contributeur retiré avec succès");
   } catch (error) {
@@ -716,7 +852,7 @@ export const removeContributor = async (
  */
 export const searchUsers = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { query } = req.query;
@@ -738,7 +874,7 @@ export const searchUsers = async (
         res,
         "La recherche doit contenir au moins 2 caractères",
         "INVALID_QUERY",
-        400
+        400,
       );
       return;
     }

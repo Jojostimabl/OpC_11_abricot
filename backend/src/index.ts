@@ -5,6 +5,9 @@ import morgan from "morgan";
 import swaggerUi from "swagger-ui-express";
 import dotenv from "dotenv";
 
+// Charger les variables d'environnement
+dotenv.config();
+
 // Routes
 import authRoutes from "./routes/authRoutes";
 import projectRoutes from "./routes/projectRoutes";
@@ -26,6 +29,10 @@ dotenv.config();
 // Créer l'application Express
 const app = express();
 const PORT = process.env.PORT || 8000;
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 // Middleware de sécurité
 app.use(helmet());
@@ -33,16 +40,9 @@ app.use(helmet());
 // Middleware CORS
 app.use(
   cors({
-    origin:
-      process.env.NODE_ENV === "production"
-        ? ["https://votre-domaine.com"]
-        : [
-            "http://localhost:3000",
-            "http://localhost:8000",
-            "http://localhost:8001",
-          ],
+    origin: allowedOrigins,
     credentials: true,
-  })
+  }),
 );
 
 // Middleware de logging
@@ -60,7 +60,7 @@ app.use(
     customCss: ".swagger-ui .topbar { display: none }",
     customSiteTitle: "API Gestionnaire de Projets - Documentation",
     customfavIcon: "/favicon.ico",
-  })
+  }),
 );
 
 // Routes
@@ -138,7 +138,7 @@ app.use(
     error: any,
     req: express.Request,
     res: express.Response,
-    next: express.NextFunction
+    next: express.NextFunction,
   ) => {
     console.error("Erreur serveur:", error);
 
@@ -150,7 +150,7 @@ app.use(
           ? error.message
           : "Internal server error",
     });
-  }
+  },
 );
 
 // Fonction pour démarrer le serveur

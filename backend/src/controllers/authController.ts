@@ -94,7 +94,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       sendValidationError(
         res,
         "Données d'inscription invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -109,7 +109,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         res,
         "Un utilisateur avec cet email existe déjà",
         "EMAIL_ALREADY_EXISTS",
-        409
+        409,
       );
       return;
     }
@@ -134,7 +134,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     });
 
     // Générer le token JWT
-    const token = generateToken(newUser.id, newUser.email);
+    const token = generateToken(newUser.id);
 
     // Envoyer la réponse
     sendSuccess(
@@ -144,7 +144,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         user: newUser,
         token,
       },
-      201
+      201,
     );
   } catch (error) {
     console.error("Erreur lors de l'inscription:", error);
@@ -212,7 +212,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       sendValidationError(
         res,
         "Données de connexion invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -227,7 +227,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
         res,
         "Email ou mot de passe incorrect",
         "INVALID_CREDENTIALS",
-        401
+        401,
       );
       return;
     }
@@ -239,13 +239,13 @@ export const login = async (req: Request, res: Response): Promise<void> => {
         res,
         "Email ou mot de passe incorrect",
         "INVALID_CREDENTIALS",
-        401
+        401,
       );
       return;
     }
 
     // Générer le token JWT
-    const token = generateToken(user.id, user.email);
+    const token = generateToken(user.id);
 
     // Préparer les données utilisateur pour la réponse
     const userData = {
@@ -295,11 +295,11 @@ export const login = async (req: Request, res: Response): Promise<void> => {
  */
 export const getProfile = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     // L'utilisateur est déjà disponible grâce au middleware d'authentification
-    const user = (req as any).user;
+    const user = (req as AuthRequest).user;
 
     if (!user) {
       sendError(res, "Utilisateur non trouvé", "USER_NOT_FOUND", 404);
@@ -319,7 +319,7 @@ export const getProfile = async (
  */
 export const updateProfile = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { name, email }: UpdateProfileRequest = req.body;
@@ -336,7 +336,7 @@ export const updateProfile = async (
       sendValidationError(
         res,
         "Données de mise à jour invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -352,14 +352,14 @@ export const updateProfile = async (
           res,
           "Un utilisateur avec cet email existe déjà",
           "EMAIL_ALREADY_EXISTS",
-          409
+          409,
         );
         return;
       }
     }
 
     // Préparer les données de mise à jour
-    const updateData: any = {};
+    const updateData: { name?: string | null; email?: string } = {};
     if (name !== undefined) {
       updateData.name = name.trim() || null;
     }
@@ -393,7 +393,7 @@ export const updateProfile = async (
  */
 export const updatePassword = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { currentPassword, newPassword }: UpdatePasswordRequest = req.body;
@@ -413,7 +413,7 @@ export const updatePassword = async (
       sendValidationError(
         res,
         "Données de mise à jour du mot de passe invalides",
-        validationErrors
+        validationErrors,
       );
       return;
     }
@@ -431,14 +431,14 @@ export const updatePassword = async (
     // Vérifier le mot de passe actuel
     const isCurrentPasswordValid = await bcrypt.compare(
       currentPassword,
-      user.password
+      user.password,
     );
     if (!isCurrentPasswordValid) {
       sendError(
         res,
         "Mot de passe actuel incorrect",
         "INVALID_CURRENT_PASSWORD",
-        401
+        401,
       );
       return;
     }
